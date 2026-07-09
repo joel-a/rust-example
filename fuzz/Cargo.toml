@@ -1,0 +1,32 @@
+[package]
+name = "rust-example-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.rust-example]
+path = ".."
+
+[[bin]]
+name = "fuzz_parse_eval"
+path = "fuzz_targets/fuzz_parse_eval.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "fuzz_buffer"
+path = "fuzz_targets/fuzz_buffer.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "fuzz_length_prefixed"
+path = "fuzz_targets/fuzz_length_prefixed.rs"
+test = false
+doc = false

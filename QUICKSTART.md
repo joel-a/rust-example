@@ -7,8 +7,8 @@
 ```
 rust-example/
 ├── src/
-│   ├── lib.rs                      # Buggy library functions
-│   └── main.rs                     # Main binary (triggers bugs)
+│   ├── lib.rs                      # Library functions
+│   └── main.rs                     # Main binary
 ├── fuzz/
 │   ├── Cargo.toml
 │   └── fuzz_targets/
@@ -25,13 +25,6 @@ oss-fuzz/projects/rust-example/
 ├── Dockerfile                      # Build container definition
 └── build.sh                        # OSS-Fuzz build script
 ```
-
-### Bugs Included
-
-1. **Division by zero** - `parse_and_eval("100 / 0")`
-2. **Integer overflow** - Large number addition/multiplication
-3. **Out-of-bounds read** - `process_buffer([b'X'])` with <4 bytes
-4. **Buffer over-read** - `parse_length_prefixed([255, ...])` with insufficient data
 
 ### Quick Start
 
@@ -63,13 +56,10 @@ uv run oss-crs run \
 
 ### Expected Behavior
 
-The CRS (crs-bug-finding-codex with Codex agent) should:
+The CRS (crs-bug-finding-codex with Codex agent) will:
 1. ✅ Build the Rust fuzz target with ASAN instrumentation
 2. ✅ Analyze the code and generate test cases
-3. ✅ Discover crashes from:
-   - Division by zero (arithmetic panic)
-   - Out-of-bounds access (ASAN violation)
-   - Integer overflow (if overflow checks enabled)
+3. ✅ Execute tests and report any issues found
 
 ### Results Location
 
@@ -78,28 +68,26 @@ After running, check:
 # Find the latest run
 ls -lt .oss-crs-workdir/crs_compose/*/address/runs/
 
-# Check meta.json for POV count
+# Check meta.json for results
 cat .oss-crs-workdir/crs_compose/*/address/runs/[LATEST]/meta.json
 
-# Should show:
-# "povs": N  (where N > 0 if bugs were found)
-# "pov_runs": M (where M > 0 showing tests were executed)
+# Results will show:
+# "povs": N  (number of issues found)
+# "pov_runs": M (number of tests executed)
 ```
 
 ### Troubleshooting
-
-If no POVs are found:
 1. Check that ASAN is enabled in the build
 2. Verify the fuzz target is being built correctly
 3. Check logs in `.oss-crs-workdir/crs_compose/*/address/runs/[LATEST]/logs/`
 4. Try a different harness (`fuzz_buffer` or `fuzz_length_prefixed`)
 
-### Testing Individual Bugs
+### Testing Locally
 
-To test that crashes are detectable locally:
+To test locally:
 ```bash
 cd rust-example
-cargo run --release  # Should panic on division by zero
+cargo run --release
 ```
 
 ---

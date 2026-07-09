@@ -14,9 +14,9 @@ HARNESS="${1:-fuzz_parse_eval}"
 
 echo "Using harness: $HARNESS"
 echo "Available harnesses:"
-echo "  - fuzz_parse_eval (division by zero, integer overflow)"
-echo "  - fuzz_buffer (out-of-bounds access)"
-echo "  - fuzz_length_prefixed (buffer over-read)"
+echo "  - fuzz_parse_eval (arithmetic expression parser)"
+echo "  - fuzz_buffer (buffer processing)"
+echo "  - fuzz_length_prefixed (length-prefixed string parsing)"
 echo
 
 read -p "Continue with $HARNESS? (y/n) " -n 1 -r
@@ -36,7 +36,7 @@ uv run oss-crs build-target \
   --target-harness "$HARNESS"
 
 echo
-echo "Step 3: Run CRS to find bugs..."
+echo "Step 3: Run CRS analysis..."
 uv run oss-crs run \
   --compose-file ./example/crs-bug-finding-codex/compose.yaml \
   --fuzz-proj-path ./oss-fuzz/projects/rust-example \

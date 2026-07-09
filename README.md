@@ -1,23 +1,14 @@
-# Rust Example - Intentionally Buggy Code for Fuzzing
+# Rust Example - Fuzzing Test Project
 
-This is a simple Rust project with intentional bugs for testing OSS-CRS bug-finding capabilities.
-
-## Intentional Bugs
-
-The code contains several bugs that ASAN and fuzzing should detect:
-
-1. **Division by zero** in `parse_and_eval()` - Input: `"100 / 0"`
-2. **Integer overflow** in addition/multiplication operations - Input: large numbers
-3. **Out-of-bounds array access** in `process_buffer()` - Input: `[b'X']` (less than 4 bytes)
-4. **Buffer over-read** in `parse_length_prefixed()` - Input: `[255, ...]` with insufficient data
+This is a simple Rust project for testing OSS-CRS capabilities.
 
 ## Project Structure
 
 ```
 rust-example/
 ├── src/
-│   ├── lib.rs              # Library with buggy functions
-│   └── main.rs             # Main binary that triggers bugs
+│   ├── lib.rs              # Library functions
+│   └── main.rs             # Main binary
 ├── fuzz/
 │   ├── Cargo.toml
 │   └── fuzz_targets/
@@ -36,7 +27,7 @@ oss-fuzz/projects/rust-example/
 ## Testing Locally
 
 ```bash
-# Build and run (will panic)
+# Build and run
 cargo build --release
 cargo run --release
 
@@ -60,29 +51,15 @@ uv run oss-crs build-target \
   --fuzz-proj-path ./oss-fuzz/projects/rust-example \
   --target-harness fuzz_parse_eval
 
-# Run CRS to find bugs
+# Run CRS to analyze code
 uv run oss-crs run \
   --compose-file ./example/crs-bug-finding-codex/compose.yaml \
   --fuzz-proj-path ./oss-fuzz/projects/rust-example \
   --target-harness fuzz_parse_eval
 ```
 
-## Expected Results
-
-The CRS should discover:
-- Division by zero crashes
-- Integer overflow (with overflow checks enabled)
-- Out-of-bounds memory access (with ASAN)
-- Buffer over-reads (with ASAN)
-
 ## Fuzz Targets
 
 1. **fuzz_parse_eval**: Tests the arithmetic expression parser
-   - Should find division by zero
-   - Should find integer overflows
-
 2. **fuzz_buffer**: Tests buffer processing
-   - Should find out-of-bounds reads
-
 3. **fuzz_length_prefixed**: Tests length-prefixed string parsing
-   - Should find buffer over-reads
